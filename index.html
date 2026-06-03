@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VoltRide EV</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+margin:0;
+font-family:Inter;
+background:#0a0a0a;
+color:white;
+}
+
+nav{
+display:flex;
+justify-content:space-between;
+padding:20px 50px;
+background:#111;
+position:sticky;
+top:0;
+z-index:10;
+}
+
+.logo{
+color:#22c55e;
+font-weight:800;
+font-size:22px;
+}
+
+.hero{
+padding:120px 20px;
+text-align:center;
+background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.7)),
+url("https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=1600&q=80");
+background-size:cover;
+}
+
+.hero h1{
+font-size:60px;
+margin:0;
+}
+
+.btn{
+background:#22c55e;
+color:black;
+padding:12px 20px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+font-weight:700;
+}
+
+.section{
+padding:50px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+}
+
+.card{
+background:#151515;
+border-radius:15px;
+overflow:hidden;
+transition:.3s;
+}
+
+.card:hover{
+transform:translateY(-8px);
+}
+
+.card img{
+width:100%;
+height:180px;
+object-fit:cover;
+}
+
+.card-content{
+padding:15px;
+}
+
+.price{
+color:#22c55e;
+font-size:18px;
+font-weight:800;
+}
+
+.small{
+opacity:.7;
+font-size:13px;
+}
+
+.cartBox{
+position:fixed;
+right:20px;
+bottom:20px;
+background:#22c55e;
+color:black;
+padding:12px 18px;
+border-radius:12px;
+font-weight:800;
+cursor:pointer;
+}
+
+.modal{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,.8);
+display:none;
+justify-content:center;
+align-items:center;
+}
+
+.modal-content{
+background:#111;
+padding:20px;
+width:400px;
+border-radius:15px;
+}
+
+.remove{
+background:red;
+color:white;
+padding:5px;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<nav>
+<div class="logo">⚡ VoltRide EV</div>
+<div>
+<button class="btn" onclick="openCart()">Cart</button>
+</div>
+</nav>
+
+<div class="hero">
+<h1>Ride The Future</h1>
+<p>Electric Bikes • Scooters • Motorcycles • Quads</p>
+</div>
+
+<div class="section">
+<h2>🔥 Featured EVs</h2>
+<div class="grid" id="grid"></div>
+</div>
+
+<div class="cartBox" onclick="openCart()">
+🛒 Cart (<span id="count">0</span>)
+</div>
+
+<div class="modal" id="modal">
+<div class="modal-content">
+<h2>Your Cart</h2>
+<div id="cartItems"></div>
+<h3>Total: £<span id="total">0</span></h3>
+<button class="btn" onclick="closeCart()">Close</button>
+</div>
+</div>
+
+<script>
+
+const products = [
+{
+name:"Urban X E-Bike",
+price:1499,
+img:"https://images.unsplash.com/photo-1541625602330-2277a4c46182"
+},
+{
+name:"Mountain Beast MTB",
+price:2799,
+img:"https://images.unsplash.com/photo-1520975922284-7c5a5c0a0c3a"
+},
+{
+name:"City Scooter Pro",
+price:1199,
+img:"https://images.unsplash.com/photo-1620288627223-53302f4e8c74"
+},
+{
+name:"Phantom Motorcycle",
+price:5999,
+img:"https://images.unsplash.com/photo-1558981806-ec527fa84c39"
+},
+{
+name:"Volt Quad X",
+price:7499,
+img:"https://images.unsplash.com/photo-1501700493788-fa1a4fc9fe62"
+},
+{
+name:"E-Bike Lite",
+price:999,
+img:"https://images.unsplash.com/photo-1525104321046-20f9c7d81b1d"
+},
+{
+name:"Speed Scooter X",
+price:1399,
+img:"https://images.unsplash.com/photo-1619767886558-efdc259cde1a"
+},
+{
+name:"Urban Moto EV",
+price:4599,
+img:"https://images.unsplash.com/photo-1558980394-0a1d5b1c2f8a"
+}
+];
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function render(){
+let grid = document.getElementById("grid");
+grid.innerHTML = "";
+
+products.forEach((p,i)=>{
+grid.innerHTML += `
+<div class="card">
+<img src="${p.img}">
+<div class="card-content">
+<h3>${p.name}</h3>
+<p class="small">Premium Electric Vehicle</p>
+<p class="price">£${p.price}</p>
+<button class="btn" onclick='add(${i})'>Add to Cart</button>
+</div>
+</div>
+`;
+});
+}
+
+function add(i){
+cart.push(products[i]);
+localStorage.setItem("cart",JSON.stringify(cart));
+updateCount();
+}
+
+function updateCount(){
+document.getElementById("count").innerText = cart.length;
+}
+
+function openCart(){
+document.getElementById("modal").style.display="flex";
+
+let box = document.getElementById("cartItems");
+box.innerHTML = "";
+
+let total = 0;
+
+cart.forEach((c,i)=>{
+total += c.price;
+
+box.innerHTML += `
+<p>${c.name} - £${c.price}
+<button class="remove" onclick="removeItem(${i})">X</button>
+</p>
+`;
+});
+
+document.getElementById("total").innerText = total;
+}
+
+function removeItem(i){
+cart.splice(i,1);
+localStorage.setItem("cart",JSON.stringify(cart));
+openCart();
+updateCount();
+}
+
+function closeCart(){
+document.getElementById("modal").style.display="none";
+}
+
+render();
+updateCount();
+
+</script>
+
+</body>
+</html>
